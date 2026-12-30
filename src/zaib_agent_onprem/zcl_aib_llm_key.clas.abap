@@ -109,6 +109,12 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
 
   METHOD read_parameters.
     DATA found TYPE ssfargs-applic.
+    " SSF_GET_PARAMETER replaces a missing PSE with the one of DFAULT or of the system without an error
+    SELECT SINGLE pab, profile FROM ssfargs WHERE applic = @ssf_application INTO @DATA(own).
+    IF sy-subrc <> 0 OR own-pab IS INITIAL OR own-profile IS INITIAL
+        OR own-pab CS 'SAPSYS' OR own-profile CS 'SAPSYS'.
+      fail( |SSF application { ssf_application } has no key pair of its own, see the README.| ).
+    ENDIF.
     CALL FUNCTION 'SSF_GET_PARAMETER'
       EXPORTING
         application   = ssf_application
@@ -122,7 +128,6 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
         str_encralg   = result-algorithm
       EXCEPTIONS
         OTHERS        = 1.
-    " Without an own entry the function silently takes the system PSE and DES
     IF sy-subrc <> 0 OR found <> ssf_application.
       fail( |SSF application { ssf_application } is not set up, see the README.| ).
     ENDIF.

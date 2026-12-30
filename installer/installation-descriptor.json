@@ -20,5 +20,13 @@
       ],
       "description": "ABAP AI Bridge: processes that call a language model"
     }
+  ],
+  "packages": [
+    {
+      "name": "ZAIB_AGENT_ONPREM",
+      "parent": "ZAIB_AGENT",
+      "languageVersion": "NAC",
+      "description": "AI Bridge Agent: Destination and API Key (not Cloud)"
+    }
   ]
 }
