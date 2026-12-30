@@ -1,0 +1,64 @@
+# ABAP AI Bridge: Agent
+
+An ABAP program asks a language model, and the model uses tools of the ABAP system to answer. The tools come from [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base) and run with the authorizations of the user, every call is checked and audited. This is the opposite direction of [ai-bridge-mcp](https://github.com/abap-ai-bridge/ai-bridge-mcp), where an AI client calls into ABAP.
+
+**Status:** in development, not for production. **Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
+
+| Package | Language version | Content |
+| --- | --- | --- |
+| `ZAIB_AGENT_CORE` | ABAP Cloud | process, loop, Anthropic Messages, OpenAI Responses |
+| `ZAIB_AGENT_ONPREM` | Standard ABAP | SM59 destination, encrypted API key, two reports |
+
+Standard ABAP is needed because S/4HANA 2023 has no released class that supplies an HTTP destination.
+
+## Configuration
+
+| Level | Table | Content | Transport |
+| --- | --- | --- | --- |
+| Connection | `ZAIB_LLM_CONN` | `API_FORMAT` `A` Anthropic or `O` OpenAI, destination, `AUTH_MODE` `K` own API key or `D` the destination signs in | no, per system |
+| API key | `ZAIB_LLM_KEY` | encrypted with SSF, only through report `ZAIB_LLM_KEY_SET` | no, per system |
+| Model | `ZAIB_LLM_MODEL` | alias such as `STANDARD`, model ID, `MAX_OUTPUT`, `EFFORT` | no, per system |
+| Process | `ZAIB_ACCESS` with `KIND = 'P'`, `ZAIB_ACC_TOOL`, `ZAIB_PROCESS` | instructions, tools, model alias, `MAX_STEPS`, `MAX_TOKENS` | yes |
+
+- `EFFORT` is passed on to the provider. For OpenAI set it for every reasoning model: only then the reasoning travels with the conversation, which is necessary because nothing is stored there (`store: false`).
+- Whoever may develop in the system can read an API key with code. Use one key per system and a spending limit at the provider.
+
+## Setup
+
+1. Install with the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit), entry repository `https://github.com/abap-ai-bridge/ai-bridge-agent`, root package for example `ZAIB`. For the demo start `ZCL_AIB_DEMO_SETUP` and then `ZCL_AIB_AGENT_SETUP` with F9 in ADT.
+2. **SSF application:** in SE16 create an entry in `SSFAPPLIC` with `APPLIC` `ZAIB`, description `AI Bridge API Keys` and an `X` in `B_TOOLKIT`, `B_FORMAT`, `B_PAB`, `B_PROFID`, `B_PROFILE`, `B_ENCRALG` and `B_DISTRIB`. In SM30 create an entry for `ZAIB` in view `VSSFARGS`, encryption algorithm `AES256-CBC`.
+3. **Key pair:** in STRUST create the PSE of the node *SSF AI Bridge API Keys* with algorithm RSA.
+4. **Destination:** in SM59 create `ZAIB_ANTHROPIC`, type G, host `api.anthropic.com`, port 443, no path prefix, no logon, SSL active with *SSL Client (Anonymous)*. In STRUST the root certificate of the host must be in that PSE. The connection test must return an HTTP status, 404 is fine.
+5. **API key:** start report `ZAIB_LLM_KEY_SET` with connection `ANTHROPIC`. Needs `ZAIB_CONN` with activity 02.
+6. **Run:** start report `ZAIB_AGENT_RUN` with process `DEMO_AGENT` and a question such as `Which orders does customer 17 have?` The user needs `ZAIB_PROC` with activity 16 for the process and `ZAIB_TOOL` for its tools.
+
+Own programs call `zcl_aib_agent_onprem=>create( )->run( process = ... input = ... )`.
+
+## What a run does
+
+1. Checks `ZAIB_PROC`. A run costs money, the right to the tools is not enough.
+2. Lists the tools of the process that the user may use. A missing mandatory tool ends the run before the first model call.
+3. Asks the model, runs the tools it wants, sends the results back, until it answers or a limit is reached.
+
+Every end is a status: `S` answer, `N` not allowed, `M` mandatory tool missing, `D` configuration, `L` step limit, `T` token limit, `C` answer cut off, `R` declined by the model, `X` provider error.
+
+- **Own transaction only.** A run commits and rolls back after every step. Never start it inside a transaction or a RAP handler.
+- `ZAIB_LLM_RUN` logs every model call with user, model, tokens and outcome, but no prompts and no answers. `RUN_ID` is `TRACE_ID` in `ZAIB_AUDIT`, where the tool calls are, including their input.
+- `MAX_TOKENS` is checked after each model call, so one call can exceed it.
+- The run is synchronous and does not retry. Processes only read for now.
+
+## Development
+
+Needs Node.js 24, no SAP system:
+
+```
+npm ci
+npm run lint   # package dependencies, Standard ABAP, then the core against ABAP Cloud
+npm run unit   # ABAP Unit tests of the core, transpiled to JavaScript
+```
+
+`ZAIB_AGENT_ONPREM` calls SAP functions and can only be tested in the system.
+
+## License
+
+Apache License 2.0

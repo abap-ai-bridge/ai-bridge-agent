@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "rootLanguageVersion": "AC",
+  "references": [
+    {
+      "name": "Tool Base",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-base",
+      "optional": false
+    }
+  ],
+  "repositories": [
+    {
+      "name": "Agent",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-agent",
+      "package": "ZAIB_AGENT",
+      "optional": false,
+      "dependsOn": [
+        "Tool Base"
+      ],
+      "description": "ABAP AI Bridge: processes that call a language model"
+    }
+  ]
+}
