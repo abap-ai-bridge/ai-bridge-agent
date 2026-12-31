@@ -26,7 +26,7 @@ Standard ABAP is needed because S/4HANA 2023 has no released class that supplies
 ## Setup
 
 1. Install with the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit), entry repository `https://github.com/abap-ai-bridge/ai-bridge-agent`, root package for example `ZAIB`. For the demo start `ZCL_AIB_DEMO_SETUP` and then `ZCL_AIB_AGENT_SETUP` with F9 in ADT.
-2. **SSF application:** in SE16 create an entry in `SSFAPPLIC` with `APPLIC` `ZAIB` and an `X` in `B_TOOLKIT`, `B_FORMAT`, `B_PAB`, `B_PROFID`, `B_PROFILE`, `B_ENCRALG` and `B_DISTRIB`. In SM30 create an entry for `ZAIB` in view `VSSFARGS` and leave the security product empty: SAP then proposes `SAPSECULIB`, format, profile and address book. Only replace the encryption algorithm `DES-CBC` with AES 256 from the value help.
+2. **SSF application:** in SE16 create an entry in `SSFAPPLIC` with `APPLIC` `ZAIB` and an `X` in `B_TOOLKIT`, `B_FORMAT`, `B_PAB`, `B_PROFID`, `B_PROFILE`, `B_ENCRALG` and `B_DISTRIB`. In transaction SSFA (or SM30, view `VSSFARGS`) create an entry for `ZAIB` and leave the security product empty: SAP then proposes `SAPSECULIB`, format, profile and address book. Only replace the encryption algorithm `DES-CBC` with AES 256 from the value help.
 3. **Key pair:** in STRUST create the PSE of the SSF node for `ZAIB` with algorithm RSA.
 4. **Destination:** in SM59 create `ZAIB_ANTHROPIC`, type G, host `api.anthropic.com`, port 443, no path prefix, no logon, SSL active with *SSL Client (Anonymous)*. In STRUST the root certificate of the host must be in that PSE. The connection test must return an HTTP status, 404 is fine.
 5. **API key:** start report `ZAIB_LLM_KEY_SET` with connection `ANTHROPIC`. Needs `ZAIB_CONN` with activity 02.
