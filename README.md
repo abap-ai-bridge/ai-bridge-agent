@@ -32,6 +32,8 @@ Step-by-step guide for the people who maintain the settings: [docs/maintenance-a
 
 Publish the service binding `ZUI_AIB_AGENT_O4` in ADT and open the *Preview* of `Connection`, `Model` or `Process`. A process itself, with its instructions and tools, is an access point of kind process in the [maintenance app of the tool base](https://github.com/abap-ai-bridge/ai-bridge-base#maintenance-app). Here it only gets its model and limits.
 
+The labels are in English and German, the language of the logon decides. For all other languages the app is in English. Messages of the checks are in English only.
+
 | Who may change what | Authorization with activity 02 |
 | --- | --- |
 | connections and their models | `ZAIB_CONN` for the connection |

@@ -4,6 +4,8 @@ This guide is for everybody who decides which language model the ABAP system cal
 
 **Not for production yet.** The app writes directly into the tables of the client. It records no transport request and does not check whether the client is open for customizing. Behavior for users with restricted authorizations has not been tested.
 
+This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
+
 **Data leaves the system.** Questions and tool results go to the model provider. Whoever maintains connections and models decides where they go.
 
 ## The three areas
