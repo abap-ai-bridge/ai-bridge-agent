@@ -37,7 +37,7 @@ Own programs call `zcl_aib_agent_onprem=>create( )->run( process = ... input = .
 ## What a run does
 
 1. Checks `ZAIB_PROC`. A run costs money, the right to the tools is not enough.
-2. Lists the tools of the process that the user may use. A missing mandatory tool ends the run before the first model call.
+2. Lists the tools of the process that the user may use. The model also gets the meaning of their result fields. A missing mandatory tool ends the run before the first model call.
 3. Asks the model, runs the tools it wants, sends the results back, until it answers or a limit is reached.
 
 Every end is a status: `S` answer, `N` not allowed, `M` mandatory tool missing, `D` configuration, `L` step limit, `T` token limit, `C` answer cut off, `R` declined by the model, `X` provider error.

@@ -96,6 +96,7 @@ CLASS ltcl_agent DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL
     METHODS assert_no_call IMPORTING status TYPE c.
     METHODS answers_with_tool FOR TESTING.
     METHODS conversation_only_grows FOR TESTING.
+    METHODS describes_result_fields FOR TESTING.
     METHODS tool_error_goes_to_model FOR TESTING.
     METHODS unavailable_tool FOR TESTING.
     METHODS not_allowed FOR TESTING.
@@ -158,6 +159,15 @@ CLASS ltcl_agent IMPLEMENTATION.
       act = substring( val = double->requests[ 2 ] off = strlen( prefix ) )
       exp = `,{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"find","input":{"id":17}}]},` &&
             `{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"{\"items\":[201]}"}]}]}` ).
+  ENDMETHOD.
+  METHOD describes_result_fields.
+    double->tools = VALUE #( ( name = `find` description = `Finds` input_schema = `{}`
+                               output_schema = `{"description":"A open"}` ) ).
+    run( ).
+    cl_abap_unit_assert=>assert_differs(
+      act = find( val = double->requests[ 1 ]
+                  sub = `"description":"Finds\n\nJSON schema of the result: {\"description\":\"A open\"}"` )
+      exp = -1 ).
   ENDMETHOD.
   METHOD tool_error_goes_to_model.
     double->outcome = VALUE #( status = 'B' message = `Filter missing` ).

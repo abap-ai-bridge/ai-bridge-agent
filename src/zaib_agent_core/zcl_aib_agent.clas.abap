@@ -22,6 +22,11 @@ CLASS zcl_aib_agent DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING process       TYPE zaib_process-access_id
                 tools         TYPE zif_aib_invoker=>tt_tool
       RETURNING VALUE(result) TYPE string.
+    "! The providers have no field for the output schema. Without it the model does not know the meaning of
+    "! result fields, for example of status codes, and guesses.
+    METHODS describe_results
+      IMPORTING tools         TYPE zif_aib_invoker=>tt_tool
+      RETURNING VALUE(result) TYPE zif_aib_invoker=>tt_tool.
     METHODS loop_until_answer
       IMPORTING llm     TYPE REF TO zif_aib_llm
                 config  TYPE zif_aib_agent_store=>ty_config
@@ -110,6 +115,15 @@ CLASS zcl_aib_agent IMPLEMENTATION.
     result = concat_lines_of( table = names sep = `, ` ).
   ENDMETHOD.
 
+  METHOD describe_results.
+    LOOP AT tools INTO DATA(tool).
+      IF tool-output_schema IS NOT INITIAL.
+        tool-description = |{ tool-description }\n\nJSON schema of the result: { tool-output_schema }|.
+      ENDIF.
+      APPEND tool TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
   METHOD loop_until_answer.
     DATA(max_steps) = COND i( WHEN config-process-max_steps > 0 THEN config-process-max_steps
                               ELSE default_max_steps ).
@@ -118,7 +132,7 @@ CLASS zcl_aib_agent IMPLEMENTATION.
     DATA(request) = VALUE zif_aib_llm=>ty_request( model        = config-model
                                                    connection   = config-connection
                                                    instructions = invoker->get_instructions( context )
-                                                   tools        = tools
+                                                   tools        = describe_results( tools )
                                                    conversation = llm->user_message( input ) ).
     DO.
       result-steps = result-steps + 1.
