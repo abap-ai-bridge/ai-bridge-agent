@@ -22,6 +22,8 @@ START-OF-SELECTION.
 
   " A spool list can have only 80 columns, SAP cuts off what is longer
   DATA(width) = nmax( val1 = 40 val2 = sy-linsz - 1 ).
+  " Without this, WRITE leaves out empty lines
+  SET BLANK LINES ON.
   LOOP AT lines INTO DATA(line).
     WHILE strlen( line ) > width.
       DATA(cut) = find( val = substring( val = line len = width ) sub = ` ` occ = -1 ).
