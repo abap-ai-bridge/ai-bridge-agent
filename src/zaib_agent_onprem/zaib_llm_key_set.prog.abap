@@ -34,7 +34,8 @@ START-OF-SELECTION.
                                     api_key    = condense( CONV string( p_secret ) ) ).
       COMMIT WORK.
       " Read it back, so that a wrong PSE shows now and not in the first run
-      NEW zcl_aib_llm_key( )->read( p_conn ).
+      SELECT SINGLE * FROM zaib_llm_conn WHERE conn_id = @p_conn INTO @DATA(connection).
+      NEW zcl_aib_llm_key( )->read( connection ).
       CLEAR p_secret.
       WRITE / |API key of { p_conn } saved and encrypted.|.
     CATCH zcx_aib_llm INTO DATA(error).

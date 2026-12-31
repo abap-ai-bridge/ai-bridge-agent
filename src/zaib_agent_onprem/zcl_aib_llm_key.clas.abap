@@ -8,8 +8,10 @@ CLASS zcl_aib_llm_key DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING connection TYPE zaib_llm_key-conn_id
                 api_key    TYPE string
       RAISING   zcx_aib_llm.
+    "! Only for the destination and path for which the key was entered. Otherwise whoever maintains
+    "! connections could send the key to another host.
     METHODS read
-      IMPORTING connection    TYPE zaib_llm_key-conn_id
+      IMPORTING connection    TYPE zaib_llm_conn
       RETURNING VALUE(result) TYPE string
       RAISING   zcx_aib_llm.
   PRIVATE SECTION.
@@ -49,6 +51,10 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
       CATCH zcx_aib_json.
         fail( `The API key has invalid characters.` ).
     ENDTRY.
+    SELECT SINGLE dest_name, url_path FROM zaib_llm_conn WHERE conn_id = @connection INTO @DATA(target).
+    IF sy-subrc <> 0.
+      fail( |Connection { connection } does not exist.| ).
+    ENDIF.
     DATA(ssf) = read_parameters( ).
     recipients = VALUE #( ( id = ssf-profile_id ) ).
     CALL FUNCTION 'SSFW_KRN_ENVELOPE'
@@ -69,7 +75,8 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
     IF sy-subrc <> 0 OR crc <> 0 OR encrypted IS INITIAL.
       fail( |The API key could not be encrypted. Check SSF application { ssf_application } in STRUST.| ).
     ENDIF.
-    DATA(entry) = VALUE zaib_llm_key( conn_id = connection key_data = encrypted changed_by = sy-uname ).
+    DATA(entry) = VALUE zaib_llm_key( conn_id = connection key_data = encrypted changed_by = sy-uname
+                                      dest_name = target-dest_name url_path = target-url_path ).
     GET TIME STAMP FIELD entry-changed_at.
     MODIFY zaib_llm_key FROM @entry.
   ENDMETHOD.
@@ -78,9 +85,13 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
     DATA recipients TYPE STANDARD TABLE OF ssfinfo.
     DATA plain TYPE xstring.
     DATA crc TYPE ssfparms-ssfcrc.
-    SELECT SINGLE key_data FROM zaib_llm_key WHERE conn_id = @connection INTO @DATA(encrypted).
+    SELECT SINGLE key_data, dest_name, url_path FROM zaib_llm_key
+      WHERE conn_id = @connection-conn_id INTO @DATA(stored).
     IF sy-subrc <> 0.
-      fail( |Connection { connection } has no API key. Enter it with report ZAIB_LLM_KEY_SET.| ).
+      fail( |Connection { connection-conn_id } has no API key. Enter it with report ZAIB_LLM_KEY_SET.| ).
+    ENDIF.
+    IF stored-dest_name <> connection-dest_name OR stored-url_path <> connection-url_path.
+      fail( |The API key of { connection-conn_id } was entered for another destination or path. Enter it again.| ).
     ENDIF.
     DATA(ssf) = read_parameters( ).
     recipients = VALUE #( ( id = ssf-profile_id profile = ssf-profile ) ).
@@ -89,7 +100,7 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
         ssftoolkit          = ssf-toolkit
         str_format          = ssf-format
         b_outdec            = 'X'
-        ostr_enveloped_data = encrypted
+        ostr_enveloped_data = stored-key_data
       IMPORTING
         ostr_output_data    = plain
         crc                 = crc
@@ -98,12 +109,12 @@ CLASS zcl_aib_llm_key IMPLEMENTATION.
       EXCEPTIONS
         OTHERS              = 1.
     IF sy-subrc <> 0 OR crc <> 0 OR plain IS INITIAL.
-      fail( |The API key of { connection } cannot be decrypted. Enter it again if the PSE was replaced.| ).
+      fail( |The API key of { connection-conn_id } cannot be decrypted. Enter it again if the PSE was replaced.| ).
     ENDIF.
     TRY.
         result = cl_abap_conv_codepage=>create_in( )->convert( plain ).
       CATCH cx_sy_conversion_codepage.
-        fail( |The API key of { connection } is damaged. Enter it again.| ).
+        fail( |The API key of { connection-conn_id } is damaged. Enter it again.| ).
     ENDTRY.
   ENDMETHOD.
 
