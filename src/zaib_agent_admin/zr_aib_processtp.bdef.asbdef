@@ -1,0 +1,42 @@
+managed implementation in class zcl_aib_bp_process unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_AIB_ProcessTP alias Process
+persistent table zaib_process
+draft table zaib_d_process
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so everything is checked when it is entered
+  create ( precheck );
+  update;
+  delete;
+
+  field ( mandatory : create, readonly : update ) ProcessId;
+  field ( mandatory ) ModelAlias;
+  field ( readonly ) LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  validation validateProcess on save { create; update; }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateProcess;
+  }
+
+  mapping for zaib_process
+    {
+      ProcessId          = access_id;
+      ModelAlias         = model_alias;
+      MaxSteps           = max_steps;
+      MaxTokens          = max_tokens;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}

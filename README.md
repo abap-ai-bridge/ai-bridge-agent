@@ -2,13 +2,14 @@
 
 An ABAP program asks a language model, and the model uses tools of the ABAP system to answer. The tools come from [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base) and run with the authorizations of the user, every call is checked and audited. This is the opposite direction of [ai-bridge-mcp](https://github.com/abap-ai-bridge/ai-bridge-mcp), where an AI client calls into ABAP.
 
-**Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. Connections, models and processes are set up by class, the maintenance app does not know them yet. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
+**Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. The maintenance app for connections, models and processes is new and has not run in a system yet. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
 
 **Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
 
 | Package | Language version | Content |
 | --- | --- | --- |
 | `ZAIB_AGENT_CORE` | ABAP Cloud | process, loop, Anthropic Messages, OpenAI Responses |
+| `ZAIB_AGENT_ADMIN` | ABAP Cloud | maintenance app for connections, models and process settings (RAP, Fiori elements) |
 | `ZAIB_AGENT_ONPREM` | Standard ABAP | SM59 destination, encrypted API key, two reports |
 
 Standard ABAP is needed because S/4HANA 2023 has no released class that supplies an HTTP destination.
@@ -24,6 +25,19 @@ Standard ABAP is needed because S/4HANA 2023 has no released class that supplies
 
 - `EFFORT` is passed on to the provider. For OpenAI set it for every reasoning model: only then the reasoning travels with the conversation, which is necessary because nothing is stored there (`store: false`).
 - Whoever may develop in the system can read an API key with code. Use one key per system and a spending limit at the provider.
+
+## Maintenance app
+
+Publish the service binding `ZUI_AIB_AGENT_O4` in ADT and open the *Preview* of `Connection`, `Model` or `Process`. A process itself, with its instructions and tools, is an access point of kind process in the [maintenance app of the tool base](https://github.com/abap-ai-bridge/ai-bridge-base#maintenance-app). Here it only gets its model and limits.
+
+| Who may change what | Authorization with activity 02 |
+| --- | --- |
+| connections and their models | `ZAIB_CONN` for the connection |
+| model and limits of a process | `ZAIB_ACC` for the process |
+
+- Whoever may do this decides where the data of the processes goes and what a run may cost.
+- An API key only works for the destination and path for which it was entered. After a change of either, enter it again with `ZAIB_LLM_KEY_SET`. **Keys from before this version must be entered again once.**
+- The app writes directly into the tables of the client: it records no transport request and does not check whether the client is open for customizing.
 
 ## Setup
 
@@ -55,11 +69,11 @@ Needs Node.js 24, no SAP system:
 
 ```
 npm ci
-npm run lint   # package dependencies, Standard ABAP, then the core against ABAP Cloud
+npm run lint   # package dependencies, Standard ABAP, then core and maintenance app against ABAP Cloud
 npm run unit   # ABAP Unit tests of the core, transpiled to JavaScript
 ```
 
-`ZAIB_AGENT_ONPREM` calls SAP functions and can only be tested in the system.
+`ZAIB_AGENT_ONPREM` calls SAP functions and can only be tested in the system. The maintenance app has its tests in `ZCL_AIB_AGENT_ADMIN_TEST`, they need the system because of RAP.
 
 ## License
 

@@ -19,7 +19,7 @@ CLASS zcl_aib_llm_http IMPLEMENTATION.
     DATA body TYPE xstring.
     " Before the connection opens: a missing key needs no call
     IF request-connection-auth_mode = zif_aib_llm_transport=>auth_mode-own_key.
-      api_key = NEW zcl_aib_llm_key( )->read( request-connection-conn_id ).
+      api_key = NEW zcl_aib_llm_key( )->read( request-connection ).
     ELSEIF request-connection-auth_mode <> zif_aib_llm_transport=>auth_mode-destination.
       fail( |Connection { request-connection-conn_id } has an unknown AUTH_MODE.| ).
     ENDIF.

@@ -17,8 +17,8 @@ rmSync(build, { recursive: true, force: true });
 mkdirSync(build);
 cpSync(join(root, "src"), join(build, "src"), {
   recursive: true,
-  // Calls SAP functions that do not exist outside of SAP. Authorization objects cannot be transpiled.
-  filter: (path) => !/zaib_agent_onprem|\.(suso|auth)\.xml$/.test(path),
+  // Calls SAP functions that do not exist outside of SAP. RAP and authorization objects cannot be transpiled.
+  filter: (path) => !/zaib_agent_(onprem|admin)|\.(suso|auth)\.xml$/.test(path),
 });
 cpSync(join(root, "test/offstack/setup.mjs"), join(build, "setup.mjs"));
 writeFileSync(join(build, "abap_transpile.json"), JSON.stringify({
