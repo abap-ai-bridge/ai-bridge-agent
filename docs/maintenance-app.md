@@ -22,6 +22,8 @@ They build on each other: a process uses a model, a model uses a connection. The
 2. Select the entity `Connection`, `Model` or `Process` and choose *Preview*. Each entity opens in its own browser page.
 3. Sign in and choose *Go* to load the list.
 
+To change an entry, open it with a click on its row and choose *Edit*.
+
 If the list stays empty, you probably lack the [authorization](#authorizations): the app only shows what you may maintain.
 
 ## Create a connection
@@ -43,6 +45,8 @@ The SM59 destination must exist, see [Setup](../README.md#setup).
 3. Save and choose *Release*. Only a released connection is used.
 4. For *API key of this connection*, start report `ZAIB_LLM_KEY_SET` in SA38 and enter the key there. The app never shows or accepts a key.
 
+![Connection ANTHROPIC with destination and sign-in](images/connection-detail.png)
+
 **After a change of destination or path, enter the API key again.** A key only works for the destination and path for which it was entered. Until then no process can use a connection with its own API key.
 
 *Withdraw* stops a connection for all its models at once. *Back to Draft* does the same and allows you to delete it, if it has no models.
@@ -62,6 +66,8 @@ The SM59 destination must exist, see [Setup](../README.md#setup).
 
 3. Save. A model has no status, it works at once if its connection is released.
 
+![Model STANDARD with connection and model ID](images/model-detail.png)
+
 To move all processes to a newer model, change the model ID of the alias. The processes stay as they are.
 
 ## Set model and limits of a process
@@ -79,6 +85,8 @@ To move all processes to a newer model, change the model ID of the alias. The pr
 
 4. Save. The new values are used from the next run on.
 
+![Process DEMO_AGENT with model alias and limits](images/process-detail.png)
+
 The token limit is checked after each model call, so one call can exceed it. Also set a spending limit at the provider.
 
 ## Authorizations
@@ -88,6 +96,8 @@ The token limit is checked after each model call, so one call can exceed it. Als
 | show and maintain connections and their models | `ZAIB_CONN` | 02 | connection |
 | enter an API key | `ZAIB_CONN` | 02 | connection |
 | show and maintain model and limits of a process | `ZAIB_ACC` | 02 | process |
+
+There is no right to only display: only users who may change an entry can see it.
 
 These authorizations are for maintenance only. To *run* a process, a user needs `ZAIB_PROC` with activity 16 for the process and `ZAIB_TOOL` with activity 03 for its tools.
 
