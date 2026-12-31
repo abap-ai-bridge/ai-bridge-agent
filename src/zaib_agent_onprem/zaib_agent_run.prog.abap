@@ -13,15 +13,23 @@ INITIALIZATION.
 START-OF-SELECTION.
   DATA(result) = zcl_aib_agent_onprem=>create( )->run( process = CONV #( p_proc )
                                                        input   = CONV #( p_input ) ).
-  WRITE / |Status { result-status } { result-message }|.
-  WRITE / |Model calls { result-steps }, tokens in { result-input_tokens }, out { result-output_tokens }|.
-  WRITE / |Run { result-run_id }|.
-  SKIP.
   SPLIT result-text AT cl_abap_char_utilities=>newline INTO TABLE DATA(lines).
+  INSERT LINES OF VALUE string_table(
+    ( |Status { result-status } { result-message }| )
+    ( |Model calls { result-steps }, tokens in { result-input_tokens }, out { result-output_tokens }| )
+    ( |Run { result-run_id }| )
+    ( `` ) ) INTO lines INDEX 1.
+
+  " A spool list can have only 80 columns, SAP cuts off what is longer
+  DATA(width) = nmax( val1 = 40 val2 = sy-linsz - 1 ).
   LOOP AT lines INTO DATA(line).
-    WHILE strlen( line ) > 120.
-      WRITE / substring( val = line len = 120 ).
-      line = substring( val = line off = 120 ).
+    WHILE strlen( line ) > width.
+      DATA(cut) = find( val = substring( val = line len = width ) sub = ` ` occ = -1 ).
+      IF cut <= 0.
+        cut = width.
+      ENDIF.
+      WRITE / substring( val = line len = cut ).
+      line = shift_left( val = substring( val = line off = cut ) sub = ` ` ).
     ENDWHILE.
     WRITE / line.
   ENDLOOP.
