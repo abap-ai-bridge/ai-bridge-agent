@@ -9,14 +9,14 @@ define view entity ZI_AIB_AuthModeVH
       @ObjectModel.text.element: ['AuthModeName']
   key cast( 'K' as abap.char( 1 ) ) as AuthMode,
       @EndUserText.label: 'Meaning'
-      cast( 'API key of this connection' as abap.char( 40 ) ) as AuthModeName
+      cast( case Language when 'D' then 'API-Schlüssel dieser Verbindung' else 'API key of this connection' end as abap.char( 40 ) ) as AuthModeName
 }
 where
-  Language = 'E'
+  Language = $session.system_language
 union all select from I_Language
 {
   key cast( 'D' as abap.char( 1 ) ) as AuthMode,
-      cast( 'The destination signs in' as abap.char( 40 ) ) as AuthModeName
+      cast( case Language when 'D' then 'Anmeldung über die Destination' else 'The destination signs in' end as abap.char( 40 ) ) as AuthModeName
 }
 where
-  Language = 'E'
+  Language = $session.system_language
