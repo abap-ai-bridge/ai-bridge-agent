@@ -2,7 +2,9 @@
 
 An ABAP program asks a language model, and the model uses tools of the ABAP system to answer. The tools come from [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base) and run with the authorizations of the user, every call is checked and audited. This is the opposite direction of [ai-bridge-mcp](https://github.com/abap-ai-bridge/ai-bridge-mcp), where an AI client calls into ABAP.
 
-**Status:** in development, not for production. **Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
+**Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. Connections, models and processes are set up by class, the maintenance app does not know them yet. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
+
+**Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
 
 | Package | Language version | Content |
 | --- | --- | --- |
