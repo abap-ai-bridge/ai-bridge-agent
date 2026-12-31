@@ -28,6 +28,8 @@ Standard ABAP is needed because S/4HANA 2023 has no released class that supplies
 
 ## Maintenance app
 
+Step-by-step guide for the people who maintain the settings: [docs/maintenance-app.md](docs/maintenance-app.md).
+
 Publish the service binding `ZUI_AIB_AGENT_O4` in ADT and open the *Preview* of `Connection`, `Model` or `Process`. A process itself, with its instructions and tools, is an access point of kind process in the [maintenance app of the tool base](https://github.com/abap-ai-bridge/ai-bridge-base#maintenance-app). Here it only gets its model and limits.
 
 | Who may change what | Authorization with activity 02 |
