@@ -26,7 +26,7 @@ annotate entity ZC_AIB_ProcessTP with
 
   @EndUserText.label: 'Maximum Model Calls'
   @EndUserText.quickInfo: 'Per run, 0 means the default'
-  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+  @UI: { lineItem: [ { position: 40, importance: #HIGH, cssDefault.width: '11em' } ],
          identification: [ { position: 40 } ] }
   MaxSteps;
 

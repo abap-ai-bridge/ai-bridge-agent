@@ -31,7 +31,7 @@ annotate entity ZC_AIB_ModelTP with
 
   @EndUserText.label: 'Maximum Output Tokens'
   @EndUserText.quickInfo: '0 means the default of the format'
-  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+  @UI: { lineItem: [ { position: 50, importance: #HIGH, cssDefault.width: '12em' } ],
          identification: [ { position: 50 } ] }
   MaxOutput;
 
