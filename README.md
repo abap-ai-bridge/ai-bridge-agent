@@ -4,7 +4,7 @@ An ABAP program asks a language model, and the model uses tools of the ABAP syst
 
 **Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge#all-repositories).
 
-**Data leaves the system:** questions and tool results go to the model provider. A toolset can hide real values [behind placeholders](#placeholders-instead-of-real-data), this is off by default and has not run in an SAP system yet. Use demo data only.
+**Data leaves the system:** questions and tool results go to the model provider. A toolset can hide real values [behind placeholders](#placeholders-instead-of-real-data), this is off by default and has not been tried with a real model yet. Use demo data only.
 
 | Package | Content |
 | --- | --- |
