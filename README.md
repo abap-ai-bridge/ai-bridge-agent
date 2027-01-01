@@ -33,7 +33,7 @@ The core is in ABAP 7.50 syntax and in ABAP Cloud. What depends on the system is
 
 ## Setup
 
-Install [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem#setup) and follow its setup. It brings this repository and the tool base with it.
+Install the bridge with the [installation repository for your system](https://github.com/abap-ai-bridge/ai-bridge-base#repositories), then follow the setup of [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem#setup).
 
 ## Demos
 
