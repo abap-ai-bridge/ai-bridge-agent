@@ -54,6 +54,10 @@ The labels are in English and German, the language of the logon decides. For all
 
 Own programs call `zcl_aib_agent_onprem=>create( )->run( process = ... input = ... )`.
 
+## Demo scenarios
+
+The tool base has three [demo scenarios](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/demo-scenarios.md) with example questions and expected answers. To ask them from ABAP, start `ZCL_AIB_SCENARIO_SETUP` and then `ZCL_AIB_AGENT_SCENARIOS` with F9 in ADT. It writes the processes `DEMO_SUPPLY_AGENT`, `DEMO_EXPENSE_AGENT` and `DEMO_INVOICE_AGENT` with the model alias `STANDARD`. Users need the roles from the scenario and `ZAIB_PROC` with activity 16 for the process. Every run costs money at the provider.
+
 ## What a run does
 
 1. Checks `ZAIB_PROC`. A run costs money, the right to the tools is not enough.
