@@ -1,3 +1,20 @@
+"! Without it the tests would write into a real request
+CLASS ltd_transport DEFINITION FOR TESTING FINAL.
+  PUBLIC SECTION.
+    INTERFACES zif_aib_transport.
+ENDCLASS.
+CLASS ltd_transport IMPLEMENTATION.
+  METHOD zif_aib_transport~is_editable.
+    result = abap_true.
+  ENDMETHOD.
+  METHOD zif_aib_transport~is_allowed.
+    result = abap_true.
+  ENDMETHOD.
+  METHOD zif_aib_transport~record.
+    result = `TEST`.
+  ENDMETHOD.
+ENDCLASS.
+
 "! From an empty configuration to one the agent accepts. The tables are doubles.
 "! The tester needs ZAIB_CONN and ZAIB_ACC with activity 02 for all names.
 CLASS ltcl_admin DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
@@ -43,12 +60,14 @@ CLASS ltcl_admin IMPLEMENTATION.
     cds_environment->destroy( ).
   ENDMETHOD.
   METHOD setup.
+    zcl_aib_transport=>inject( NEW ltd_transport( ) ).
     cds_environment->clear_doubles( ).
     sql_environment->clear_doubles( ).
     INSERT zaib_access FROM @( VALUE #( access_id = 'P1' kind = 'P' status = 'R' ) ).
     INSERT zaib_access FROM @( VALUE #( access_id = 'SERVER' status = 'R' ) ).
   ENDMETHOD.
   METHOD teardown.
+    zcl_aib_transport=>inject( ).
     ROLLBACK ENTITIES.
   ENDMETHOD.
   METHOD create_connection.

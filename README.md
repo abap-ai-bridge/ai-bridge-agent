@@ -41,7 +41,7 @@ The labels are in English and German, the language of the logon decides. For all
 
 - Whoever may do this decides where the data of the processes goes and what a run may cost.
 - An API key only works for the destination and path for which it was entered. After a change of either, enter it again with `ZAIB_LLM_KEY_SET`. **Keys from before this version must be entered again once.**
-- The app writes directly into the tables of the client: it records no transport request and does not check whether the client is open for customizing.
+- Model and limits of a process are customizing: the app records them in a transport request and changes nothing in a client that is closed for customizing. It works like the [app of the tool base](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/maintenance-app.md#transport-requests). Recording has worked on ABAP Platform 2023, importing such a request into another system has not been tried yet. The behavior definition has `strict` instead of `strict ( 2 )`, because SAP's transport API commits while saving and `strict ( 2 )` forbids that. Connections and models belong to one system and are not recorded.
 
 ## Setup
 
