@@ -2,7 +2,7 @@
 
 This guide is for everybody who decides which language model the ABAP system calls and what a run may cost. Tools, access points and locks have their own app in ai-bridge-base, see [its guide](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/maintenance-app.md).
 
-**Not for production yet.** Recording of process settings in transport requests is new and has only been tried with a small test object, not with the app. Behavior for users with restricted authorizations has not been tested.
+**Not for production yet.** Recording of process settings in transport requests is new. It has worked in one system, importing such a request into another system has not been tried. Behavior for users with restricted authorizations has not been tested.
 
 This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
 
