@@ -7,7 +7,7 @@ const src = resolve(dirname(fileURLToPath(import.meta.url)), "../../src");
 // Package -> objects of the AI Bridge it may use besides its own
 const allowed = {
   // The core knows neither MCP nor how a destination or an API key is stored
-  zaib_agent_core: /^z(if_aib_(invoker|catalog|tx)|c[lx]_aib_(json|utf8))$/,
+  zaib_agent_core: /^z(if_aib_(invoker|catalog|tx|vault)|cl_aib_vault|cx_aib_tool|c[lx]_aib_(json|utf8))$/,
 };
 let errors = 0;
 for (const [name, pattern] of Object.entries(allowed)) {

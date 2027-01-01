@@ -22,6 +22,12 @@ CLASS zcl_aib_agent DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING process       TYPE zaib_process-access_id
                 tools         TYPE zif_aib_invoker=>tt_tool
       RETURNING VALUE(result) TYPE string.
+    METHODS hide_known_values
+      IMPORTING input         TYPE string
+                known_values  TYPE zif_aib_agent=>tt_known_value
+                vault         TYPE REF TO zif_aib_vault
+      RETURNING VALUE(result) TYPE string
+      RAISING   zcx_aib_tool.
     "! The providers have no field for the output schema. Without it the model does not know the meaning of
     "! result fields, for example of status codes, and guesses.
     METHODS describe_results
@@ -84,7 +90,9 @@ CLASS zcl_aib_agent IMPLEMENTATION.
     DATA(context) = VALUE zif_aib_invoker=>ty_context( direction = zif_aib_invoker=>direction-outbound
                                                        access_id = access_id
                                                        caller    = config-model-model_id
-                                                       trace_id  = result-run_id ).
+                                                       trace_id  = result-run_id
+                                                       " The placeholders are only valid for this run
+                                                       vault     = NEW zcl_aib_vault( ) ).
     DATA(tools) = invoker->list( context ).
     DATA(missing) = missing_tools( process = access_id tools = tools ).
     IF missing IS NOT INITIAL.
@@ -97,12 +105,35 @@ CLASS zcl_aib_agent IMPLEMENTATION.
       result-message = |Process { access_id } has no tool that you can use, is not released or is locked.|.
       RETURN.
     ENDIF.
+    TRY.
+        DATA(safe_input) = COND string( WHEN line_exists( tools[ is_protected = abap_true ] )
+                                        THEN hide_known_values( input        = input
+                                                                known_values = known_values
+                                                                vault        = context-vault )
+                                        ELSE input ).
+      CATCH zcx_aib_tool INTO DATA(value_error).
+        result-status = zif_aib_agent=>status-config.
+        result-message = value_error->get_text( ).
+        RETURN.
+    ENDTRY.
     loop_until_answer( EXPORTING llm     = llm
                                  config  = config
                                  context = context
                                  tools   = tools
-                                 input   = input
+                                 input   = safe_input
                        CHANGING  result  = result ).
+    " The caller belongs to the system and gets the real values
+    result-text = context-vault->reveal( result-text ).
+  ENDMETHOD.
+
+  METHOD hide_known_values.
+    result = input.
+    LOOP AT known_values INTO DATA(known_value).
+      result = vault->hide_in_text( text  = result
+                                    type  = known_value-type
+                                    value = known_value-value
+                                    name  = known_value-name ).
+    ENDLOOP.
   ENDMETHOD.
 
   METHOD missing_tools.
