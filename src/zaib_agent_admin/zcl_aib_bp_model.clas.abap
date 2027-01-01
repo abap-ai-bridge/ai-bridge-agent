@@ -1,5 +1,0 @@
-"! Behavior of ZR_AIB_ModelTP
-CLASS zcl_aib_bp_model DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_aib_modeltp.
-ENDCLASS.
-CLASS zcl_aib_bp_model IMPLEMENTATION.
-ENDCLASS.

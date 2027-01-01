@@ -9,12 +9,9 @@
    <USE_LXE>X</USE_LXE>
    <WITHOUT_TRANSLATION>
     <item>zaib_agent_core/*</item>
-    <item>zaib_agent_onprem/*</item>
     <item>*.clas</item>
     <item>*.devc</item>
     <item>*.tabl</item>
-    <item>zc_aib_*.ddls</item>
-    <item>zr_aib_*.ddls</item>
    </WITHOUT_TRANSLATION>
    <STARTING_FOLDER>/src/</STARTING_FOLDER>
    <FOLDER_LOGIC>FULL</FOLDER_LOGIC>

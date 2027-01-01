@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "version": "0.1.0",
   "rootLanguageVersion": "AC",
-  "fioriAuthContent": { "AC": "ZAIB_AGENT_FIORI_AUTH" },
   "references": [
     {
       "name": "Tool Base",
@@ -20,14 +19,6 @@
         "Tool Base"
       ],
       "description": "ABAP AI Bridge: processes that call a language model"
-    }
-  ],
-  "packages": [
-    {
-      "name": "ZAIB_AGENT_ONPREM",
-      "parent": "ZAIB_AGENT",
-      "languageVersion": "NAC",
-      "description": "AI Bridge Agent: Destination and API Key (not Cloud)"
     }
   ]
 }

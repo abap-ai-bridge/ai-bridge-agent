@@ -11,19 +11,18 @@
     {
       "url": "https://github.com/abap-ai-bridge/ai-bridge-base",
       "folder": "/deps-base",
-      "files": "/src/**/*.*"
+      "files": "/src/{zaib_base_json,zaib_base_core,zaib_base_cloud}/**/*.*"
     }
   ],
   "syntax": {
-    "version": "v758",
-    "errorNamespace": "^(ZAIB|Z.._AIB|LCL_|LTCL_|LTD_)"
+    "version": "Cloud",
+    "errorNamespace": "^(Z|LCL_|LTCL_|LTD_)"
   },
   "rules": {
     "parser_error": true,
-    "check_syntax": {
-      "exclude": ["zcl_aib_bp_\\w+\\.clas\\.locals_imp\\.abap"]
-    },
+    "check_syntax": true,
     "unknown_types": true,
+    "cloud_types": true,
     "xml_consistency": true,
     "cds_parser_error": true,
     "unused_variables": true,
