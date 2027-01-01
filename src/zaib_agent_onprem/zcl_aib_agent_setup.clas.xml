@@ -5,7 +5,7 @@
    <VSEOCLASS>
     <CLSNAME>ZCL_AIB_AGENT_SETUP</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>AI Bridge: Demo Process</DESCRIPT>
+    <DESCRIPT>AI Bridge: Connection and Standard Model</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
