@@ -14,6 +14,8 @@ An ABAP program asks a language model, and the model uses tools of the ABAP syst
 
 Standard ABAP is needed because S/4HANA 2023 has no released class that supplies an HTTP destination.
 
+**Update from a version before January 2027:** authorization object `ZAIB_CONN`, authorization field `ZAIB_CNAM` and data element `ZAIB_AUTH_CONN` are in `ZAIB_AGENT_CORE` now, because the maintenance app needs them too. Change their package from `ZAIB_AGENT_ONPREM` to `ZAIB_AGENT_CORE` before the next pull.
+
 ## Configuration
 
 | Level | Table | Content | Transport |
