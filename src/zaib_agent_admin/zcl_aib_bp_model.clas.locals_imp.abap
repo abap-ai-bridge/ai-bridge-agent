@@ -46,7 +46,7 @@ CLASS lhc_model IMPLEMENTATION.
                         %fail-cause = if_abap_behv=>cause-unauthorized ) TO failed-model.
         APPEND VALUE #( %cid = entity-%cid %key = entity-%key %is_draft = entity-%is_draft
                         %element-connectionid = if_abap_behv=>mk-on
-                        %msg = new_message_with_text( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
+                        %msg = NEW zcx_aib_message( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
           TO reported-model.
       ENDIF.
     ENDLOOP.
@@ -58,7 +58,7 @@ CLASS lhc_model IMPLEMENTATION.
       IF zcl_aib_agent_admin=>may_maintain_connection( entity-connectionid ) = abap_false.
         APPEND VALUE #( %tky = entity-%tky %fail-cause = if_abap_behv=>cause-unauthorized ) TO failed-model.
         APPEND VALUE #( %tky = entity-%tky %element-connectionid = if_abap_behv=>mk-on
-                        %msg = new_message_with_text( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
+                        %msg = NEW zcx_aib_message( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
           TO reported-model.
       ENDIF.
     ENDLOOP.
@@ -80,7 +80,7 @@ CLASS lhc_model IMPLEMENTATION.
         APPEND VALUE #( %tky = row-%tky ) TO failed-model.
         APPEND VALUE #( %tky        = row-%tky
                         %state_area = 'CHECK'
-                        %msg        = new_message_with_text( text = message ) ) TO reported-model.
+                        %msg        = NEW zcx_aib_message( text = message ) ) TO reported-model.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.

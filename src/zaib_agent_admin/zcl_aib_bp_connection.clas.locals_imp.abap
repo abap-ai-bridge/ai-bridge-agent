@@ -60,7 +60,7 @@ CLASS lhc_connection IMPLEMENTATION.
                         %fail-cause = if_abap_behv=>cause-unauthorized ) TO failed-connection.
         APPEND VALUE #( %cid = entity-%cid %key = entity-%key %is_draft = entity-%is_draft
                         %element-connectionid = if_abap_behv=>mk-on
-                        %msg = new_message_with_text( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
+                        %msg = NEW zcx_aib_message( text = zcl_aib_agent_admin=>not_allowed( entity-connectionid ) ) )
           TO reported-connection.
       ENDIF.
     ENDLOOP.
@@ -112,7 +112,7 @@ CLASS lhc_connection IMPLEMENTATION.
         APPEND VALUE #( %tky = row-%tky ) TO failed-connection.
         APPEND VALUE #( %tky        = row-%tky
                         %state_area = 'CHECK'
-                        %msg        = new_message_with_text( text = message ) ) TO reported-connection.
+                        %msg        = NEW zcx_aib_message( text = message ) ) TO reported-connection.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
