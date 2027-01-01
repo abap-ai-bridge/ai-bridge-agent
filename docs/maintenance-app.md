@@ -4,7 +4,7 @@ This guide is for everybody who decides which language model the ABAP system cal
 
 **Not for production yet.** Recording of process settings in transport requests is new. It has worked in one system, importing such a request into another system has not been tried. Behavior for users with restricted authorizations has not been tested.
 
-This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
+The examples show the processes of [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo), which you install separately. This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
 
 **Data leaves the system.** Questions and tool results go to the model provider. Whoever maintains connections and models decides where they go.
 

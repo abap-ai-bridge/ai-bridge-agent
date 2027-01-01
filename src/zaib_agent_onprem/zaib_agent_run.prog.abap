@@ -3,7 +3,7 @@
 *&---------------------------------------------------------------------*
 REPORT zaib_agent_run.
 
-PARAMETERS p_proc TYPE zaib_process-access_id OBLIGATORY DEFAULT 'DEMO_AGENT'.
+PARAMETERS p_proc TYPE zaib_process-access_id OBLIGATORY.
 PARAMETERS p_input TYPE c LENGTH 255 LOWER CASE OBLIGATORY VISIBLE LENGTH 60.
 
 INITIALIZATION.
