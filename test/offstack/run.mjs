@@ -17,8 +17,8 @@ rmSync(build, { recursive: true, force: true });
 mkdirSync(build);
 cpSync(join(root, "src"), join(build, "src"), {
   recursive: true,
-  // Calls SAP functions that do not exist outside of SAP. RAP and authorization objects cannot be transpiled.
-  filter: (path) => !/zaib_agent_(onprem|admin)|\.(suso|auth)\.xml$/.test(path),
+  // Authorization objects cannot be transpiled
+  filter: (path) => !/\.(suso|auth)\.xml$/.test(path),
 });
 cpSync(join(root, "test/offstack/setup.mjs"), join(build, "setup.mjs"));
 writeFileSync(join(build, "abap_transpile.json"), JSON.stringify({
@@ -26,7 +26,7 @@ writeFileSync(join(build, "abap_transpile.json"), JSON.stringify({
   output_folder: "output",
   libs: [{ url: "https://github.com/open-abap/open-abap-core", ref: OPEN_ABAP_CORE },
     // CDS, DCL and authorization objects cannot be transpiled
-    { ...base, files: "/src/**/*.*", exclude_filter: ["zaib_base_(demo|admin|scenario)", "\\.(suso|auth)\\.xml$", "testclasses"] }],
+    { ...base, files: "/src/**/*.*", exclude_filter: ["zaib_base_admin", "\\.(suso|auth)\\.xml$", "testclasses"] }],
   write_unit_tests: true,
   options: {
     addFilenames: true,
