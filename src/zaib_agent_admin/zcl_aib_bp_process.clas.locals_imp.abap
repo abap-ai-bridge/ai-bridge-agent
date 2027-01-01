@@ -6,10 +6,12 @@ CLASS lhc_process DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys REQUEST requested FOR process RESULT result.
     METHODS precheck_create FOR PRECHECK IMPORTING entities FOR CREATE process.
     METHODS validate_process FOR VALIDATE ON SAVE IMPORTING keys FOR process~validateprocess.
+    METHODS record_changes FOR VALIDATE ON SAVE IMPORTING keys FOR process~recordchanges.
 ENDCLASS.
 CLASS lhc_process IMPLEMENTATION.
   METHOD get_global_authorizations.
     DATA(allowed) = COND #( WHEN zcl_aib_agent_admin=>may_maintain_process( ) = abap_true
+                             AND zcl_aib_transport=>get( )->is_editable( 'ZAIB_PROCESS' ) = abap_true
                             THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
     result = VALUE #( %create = allowed %update = allowed %delete = allowed %action-edit = allowed ).
   ENDMETHOD.
@@ -17,6 +19,7 @@ CLASS lhc_process IMPLEMENTATION.
   METHOD get_instance_authorizations.
     LOOP AT keys INTO DATA(row).
       DATA(allowed) = COND #( WHEN zcl_aib_agent_admin=>may_maintain_process( row-processid ) = abap_true
+                               AND zcl_aib_transport=>get( )->is_editable( 'ZAIB_PROCESS' ) = abap_true
                               THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
       APPEND VALUE #( %tky = row-%tky %update = allowed %delete = allowed %action-edit = allowed ) TO result.
     ENDLOOP.
@@ -52,5 +55,27 @@ CLASS lhc_process IMPLEMENTATION.
                         %msg        = new_message_with_text( text = message ) ) TO reported-process.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+  METHOD record_changes.
+    DATA(transport) = zcl_aib_transport=>get( ).
+    IF transport->is_allowed( 'ZAIB_PROCESS' ) = abap_false.
+      APPEND new_message_with_text( severity = if_abap_behv_message=>severity-information
+                                    text     = zcl_aib_transport=>not_recorded( ) ) TO reported-%other.
+      RETURN.
+    ENDIF.
+    DATA rows TYPE STANDARD TABLE OF zaib_process WITH EMPTY KEY.
+    rows = VALUE #( FOR key IN keys ( access_id = key-processid ) ).
+    TRY.
+        DATA(request) = transport->record( table = 'ZAIB_PROCESS' rows = rows ).
+        APPEND new_message_with_text( severity = if_abap_behv_message=>severity-information
+                                      text     = zcl_aib_transport=>recorded( request ) ) TO reported-%other.
+      CATCH zcx_aib_tool INTO DATA(error).
+        LOOP AT keys INTO DATA(failed_key).
+          APPEND VALUE #( %tky = failed_key-%tky ) TO failed-process.
+          APPEND VALUE #( %tky = failed_key-%tky
+                          %msg = new_message_with_text( text = error->get_text( ) ) ) TO reported-process.
+        ENDLOOP.
+    ENDTRY.
   ENDMETHOD.
 ENDCLASS.

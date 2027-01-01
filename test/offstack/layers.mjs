@@ -9,7 +9,7 @@ const allowed = {
   // The core knows neither MCP nor how a destination or an API key is stored
   zaib_agent_core: /^z(if_aib_(invoker|catalog|tx)|c[lx]_aib_(json|utf8))$/,
   // Uses nothing of ZAIB_AGENT_ONPREM, so it stays in ABAP Cloud
-  zaib_agent_admin: /^z(if_aib_(catalog|agent_store|llm_factory|llm_transport)|cl_aib_agent_store|cx_aib_llm)$/,
+  zaib_agent_admin: /^z(if_aib_(catalog|agent_store|llm_factory|llm_transport|transport)|cl_aib_(agent_store|transport)|cx_aib_(llm|tool))$/,
   zaib_agent_onprem: /^(?!z.._aib_mcp)/,
 };
 let errors = 0;

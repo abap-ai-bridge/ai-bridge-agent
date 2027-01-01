@@ -19,6 +19,8 @@ etag master LocalLastChangedAt
   field ( readonly ) LastChangedBy, LastChangedAt, LocalLastChangedAt;
 
   validation validateProcess on save { create; update; }
+  // Not in Prepare: only what is really saved belongs into a request
+  validation recordChanges on save { create; update; delete; }
 
   draft action Resume;
   draft action Edit;
