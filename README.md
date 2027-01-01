@@ -2,7 +2,7 @@
 
 An ABAP program asks a language model, and the model uses tools of the ABAP system to answer. The tools come from [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base) and run with the authorizations of the user, every call is checked and audited. This is the opposite direction of [ai-bridge-mcp](https://github.com/abap-ai-bridge/ai-bridge-mcp), where an AI client calls into ABAP.
 
-**Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
+**Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge#all-repositories).
 
 **Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
 
@@ -33,7 +33,7 @@ The core is in ABAP 7.50 syntax and in ABAP Cloud. What depends on the system is
 
 ## Setup
 
-Install the bridge with the [installation repository for your system](https://github.com/abap-ai-bridge/ai-bridge-base#repositories), then follow the setup of [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem#setup).
+Install the bridge with the [installation repository for your system](https://github.com/abap-ai-bridge/ai-bridge#which-edition-do-you-need), then follow the setup of [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem#setup).
 
 ## Demos
 
