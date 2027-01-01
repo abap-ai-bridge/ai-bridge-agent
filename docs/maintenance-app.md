@@ -2,7 +2,7 @@
 
 This guide is for everybody who decides which language model the ABAP system calls and what a run may cost. Tools, access points and locks have their own app in ai-bridge-base, see [its guide](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/maintenance-app.md).
 
-**Not for production yet.** Recording of process settings in transport requests is new and has not run in a client with automatic recording. Behavior for users with restricted authorizations has not been tested.
+**Not for production yet.** Recording of process settings in transport requests is new and has only been tried with a small test object, not with the app. Behavior for users with restricted authorizations has not been tested.
 
 This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
 
@@ -93,7 +93,7 @@ The token limit is checked after each model call, so one call can exceed it. Als
 
 ## Transport requests
 
-Model and limits of a process are customizing. Change them in the development system and transport them, see [Transport requests](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/maintenance-app.md#transport-requests) in the guide of the tool base. The model alias must exist in the target system.
+Model and limits of a process are customizing. Change them in the development system and transport them, see [Transport requests](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/maintenance-app.md#transport-requests) in the guide of the tool base. You need an open customizing request before you save, the guide says how to get one. The model alias must exist in the target system.
 
 Connections, models and API keys are not recorded. Maintain them in every system, also in production.
 
