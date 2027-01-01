@@ -20,6 +20,8 @@ CLASS ltd_all DEFINITION FOR TESTING.
     DATA requests TYPE STANDARD TABLE OF string WITH EMPTY KEY.
     DATA log TYPE STANDARD TABLE OF zaib_llm_run WITH EMPTY KEY.
     DATA trace TYPE string.
+    "! The tool returns a placeholder and the model repeats it
+    DATA hides_customer TYPE abap_bool.
 ENDCLASS.
 CLASS ltd_all IMPLEMENTATION.
   METHOD zif_aib_agent_auth~may_run.
@@ -74,6 +76,15 @@ CLASS ltd_all IMPLEMENTATION.
   METHOD zif_aib_invoker~call.
     trace = trace && `X`.
     result = outcome.
+    IF hides_customer = abap_true.
+      TRY.
+          DATA(placeholder) = context-vault->hide( type = 'CUSTOMER' value = `17` name = `Miller` ).
+        CATCH zcx_aib_tool.
+          cl_abap_unit_assert=>fail( ).
+      ENDTRY.
+      result-json = |\{"customer":"{ placeholder }"\}|.
+      APPEND |\{"content":[\{"type":"text","text":"Found { placeholder }"\}],"stop_reason":"end_turn"\}| TO responses.
+    ENDIF.
   ENDMETHOD.
   METHOD zif_aib_tx~save_log.
     trace = trace && `S`.
@@ -109,6 +120,10 @@ CLASS ltcl_agent DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL
     METHODS refused FOR TESTING.
     METHODS cut_off FOR TESTING.
     METHODS connection_fails FOR TESTING.
+    METHODS answer_has_real_values FOR TESTING.
+    METHODS known_values_stay_here FOR TESTING.
+    METHODS known_values_not_protected FOR TESTING.
+    METHODS known_value_with_bad_type FOR TESTING.
 ENDCLASS.
 CLASS ltcl_agent IMPLEMENTATION.
   METHOD setup.
@@ -233,5 +248,36 @@ CLASS ltcl_agent IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = result-message exp = `No connection` ).
     cl_abap_unit_assert=>assert_equals( act = double->log[ 1 ]-outcome exp = 'X' ).
     cl_abap_unit_assert=>assert_equals( act = double->log[ 1 ]-error_type exp = 'connection' ).
+  ENDMETHOD.
+  METHOD answer_has_real_values.
+    double->hides_customer = abap_true.
+    double->responses = VALUE #( ( tool_use ) ).
+    cl_abap_unit_assert=>assert_equals( act = run( )-text exp = `Found Miller (17)` ).
+    cl_abap_unit_assert=>assert_equals( act = find( val = double->requests[ 2 ] sub = `Miller` ) exp = -1 ).
+  ENDMETHOD.
+  METHOD known_values_stay_here.
+    double->tools[ 1 ]-is_protected = abap_true.
+    double->responses = VALUE #( ( answer ) ).
+    cut->run( process      = `P1`
+              input        = `Orders of Miller, number 17?`
+              known_values = VALUE #( ( type = 'CUSTOMER' value = `17` name = `Miller` ) ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = double->requests[ 1 ] exp = `*Orders of CUSTOMER_*, number CUSTOMER_*?*` ).
+    cl_abap_unit_assert=>assert_equals( act = find( val = double->requests[ 1 ] sub = `Miller` ) exp = -1 ).
+  ENDMETHOD.
+  METHOD known_values_not_protected.
+    " The tools would not understand the placeholders
+    double->responses = VALUE #( ( answer ) ).
+    cut->run( process      = `P1`
+              input        = `Orders of 17?`
+              known_values = VALUE #( ( type = 'CUSTOMER' value = `17` ) ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = double->requests[ 1 ] exp = `*Orders of 17?*` ).
+  ENDMETHOD.
+  METHOD known_value_with_bad_type.
+    double->tools[ 1 ]-is_protected = abap_true.
+    DATA(result) = cut->run( process      = `P1`
+                             input        = `Orders of 17?`
+                             known_values = VALUE #( ( type = 'my type' value = `17` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = result-status exp = 'D' ).
+    cl_abap_unit_assert=>assert_initial( double->trace ).
   ENDMETHOD.
 ENDCLASS.

@@ -22,10 +22,20 @@ INTERFACE zif_aib_agent PUBLIC.
       steps         TYPE i,
       input_tokens  TYPE i,
       output_tokens TYPE i,
-    END OF ty_result.
+    END OF ty_result,
+    "! A real value that the caller knows to be in the input
+    BEGIN OF ty_known_value,
+      type  TYPE zif_aib_vault=>ty_type, " as in the field of the tool that takes it, for example CUSTOMER
+      value TYPE string,                 " as the tool shows it, without leading zeros if the tool removes them
+      name  TYPE string,                 " optional, is replaced too
+    END OF ty_known_value,
+    tt_known_value TYPE STANDARD TABLE OF ty_known_value WITH EMPTY KEY.
   "! Raises no exception, every outcome is a status
+  "! @parameter known_values | become placeholders in the input if a tool of the process belongs to a toolset with
+  "!                           data protection. Everything else in the input goes to the provider as it is.
   METHODS run
     IMPORTING process       TYPE string
               input         TYPE string
+              known_values  TYPE tt_known_value OPTIONAL
     RETURNING VALUE(result) TYPE ty_result.
 ENDINTERFACE.

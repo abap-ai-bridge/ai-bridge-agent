@@ -4,7 +4,7 @@ An ABAP program asks a language model, and the model uses tools of the ABAP syst
 
 **Status:** in development, not for production. Runs on ABAP Platform 2023 with Claude: a user only gets the data their roles allow, and without `ZAIB_PROC` no model is called. The OpenAI format is only covered by unit tests, it has not been used with the real API. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge#all-repositories).
 
-**Data leaves the system:** questions and tool results go to the model provider. There is no data filter yet, use demo data only.
+**Data leaves the system:** questions and tool results go to the model provider. A toolset can hide real values [behind placeholders](#placeholders-instead-of-real-data), this is off by default and has not run in an SAP system yet. Use demo data only.
 
 | Package | Content |
 | --- | --- |
@@ -51,6 +51,23 @@ Every end is a status: `S` answer, `N` not allowed, `M` mandatory tool missing, 
 - `ZAIB_LLM_RUN` logs every model call with user, model, tokens and outcome, but no prompts and no answers. `RUN_ID` is `TRACE_ID` in `ZAIB_AUDIT`, where the tool calls are, including their input.
 - `MAX_TOKENS` is checked after each model call, so one call can exceed it.
 - The run is synchronous and does not retry. Processes only read for now.
+
+## Placeholders instead of real data
+
+With [data protection](https://github.com/abap-ai-bridge/ai-bridge-base#data-protection) switched on in a toolset the model sees `CUSTOMER_K7M2QX` instead of a customer. It can pass the placeholder to other tools and use it in its answer. `RUN` puts the real values back into `TEXT`, for example `Miller (10001)`, and the audit has them too.
+
+- The assignment exists only in memory and only for one run. The next run gets other placeholders.
+- **What the person types goes to the provider as it is.** If your program knows which values are in the input, hand them over in `KNOWN_VALUES`, then they become placeholders too. This only happens if the process has a tool with data protection:
+
+```abap
+zcl_aib_agent_onprem=>create( )->run(
+  process      = `MY_PROCESS`
+  input        = `Which orders of Miller are late?`
+  known_values = VALUE #( ( type = 'CUSTOMER' value = `10001` name = `Miller` ) ) ).
+```
+
+- Placeholders inside links stay as they are, otherwise a prepared link could carry real values away.
+- Placeholders are pseudonyms, not anonymous data: who knows the business may still recognize a customer by amounts and dates.
 
 ## Development
 
