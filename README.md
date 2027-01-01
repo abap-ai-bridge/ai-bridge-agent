@@ -45,18 +45,18 @@ The labels are in English and German, the language of the logon decides. For all
 
 ## Setup
 
-1. Install with the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit), entry repository `https://github.com/abap-ai-bridge/ai-bridge-agent`, root package for example `ZAIB`. For the demo start `ZCL_AIB_DEMO_SETUP` and then `ZCL_AIB_AGENT_SETUP` with F9 in ADT.
+1. Install with the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit), entry repository `https://github.com/abap-ai-bridge/ai-bridge-agent`, root package for example `ZAIB`. Start `ZCL_AIB_AGENT_SETUP` with F9 in ADT, it writes the connection `ANTHROPIC` and the model alias `STANDARD`.
 2. **SSF application:** in SE16 create an entry in `SSFAPPLIC` with `APPLIC` `ZAIB` and an `X` in `B_TOOLKIT`, `B_FORMAT`, `B_PAB`, `B_PROFID`, `B_PROFILE`, `B_ENCRALG` and `B_DISTRIB`. In transaction SSFA (or SM30, view `VSSFARGS`) create an entry for `ZAIB` and leave the security product empty: SAP then proposes `SAPSECULIB`, format, profile and address book. Only replace the encryption algorithm `DES-CBC` with AES 256 from the value help.
 3. **Key pair:** in STRUST create the PSE of the SSF node for `ZAIB` with algorithm RSA.
 4. **Destination:** in SM59 create `ZAIB_ANTHROPIC`, type G, host `api.anthropic.com`, port 443, no path prefix, no logon, SSL active with *SSL Client (Anonymous)*. In STRUST the root certificate of the host must be in that PSE. The connection test must return an HTTP status, 404 is fine.
 5. **API key:** start report `ZAIB_LLM_KEY_SET` with connection `ANTHROPIC`. Needs `ZAIB_CONN` with activity 02.
-6. **Run:** start report `ZAIB_AGENT_RUN` with process `DEMO_AGENT` and a question such as `Which orders does customer 17 have?` The user needs `ZAIB_PROC` with activity 16 for the process and `ZAIB_TOOL` for its tools.
+6. **Run:** start report `ZAIB_AGENT_RUN` with a process and a question. With [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo) for example process `DEMO_AGENT` and `Which orders does customer 17 have?` The user needs `ZAIB_PROC` with activity 16 for the process and `ZAIB_TOOL` for its tools.
 
 Own programs call `zcl_aib_agent_onprem=>create( )->run( process = ... input = ... )`.
 
-## Demo scenarios
+## Demos
 
-The tool base has three [demo scenarios](https://github.com/abap-ai-bridge/ai-bridge-base/blob/main/docs/demo-scenarios.md) with example questions and expected answers. To ask them from ABAP, start `ZCL_AIB_SCENARIO_SETUP` and then `ZCL_AIB_AGENT_SCENARIOS` with F9 in ADT. It writes the processes `DEMO_SUPPLY_AGENT`, `DEMO_EXPENSE_AGENT` and `DEMO_INVOICE_AGENT` with the model alias `STANDARD`. Users need the roles from the scenario and `ZAIB_PROC` with activity 16 for the process. Every run costs money at the provider.
+[ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo#ask-from-abap) has sample data and four finished processes, among them `DEMO_AGENT`. It is not for production systems. **If your system still has the class `ZCL_AIB_AGENT_SCENARIOS` from an older version of this repository**, [move it](https://github.com/abap-ai-bridge/ai-bridge-demo#move-from-the-product) before the next pull, otherwise abapGit offers to delete it.
 
 ## What a run does
 
